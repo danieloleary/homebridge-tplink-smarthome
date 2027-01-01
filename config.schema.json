@@ -20,6 +20,12 @@
         "type": "boolean",
         "default": true
       },
+      "addLightingEffectSwitches": {
+        "title": "Add lighting effect switches",
+        "description": "Expose the stored effect on each compatible light strip as a HomeKit switch.",
+        "type": "boolean",
+        "default": false
+      },
       "emeterPollingInterval": {
         "title": "Energy Monitoring Polling Interval (seconds)",
         "type": "integer",
@@ -149,6 +155,7 @@
       "expandable": true,
       "items": [
         "addCustomCharacteristics",
+        "addLightingEffectSwitches",
         "emeterPollingInterval",
         "inUseThreshold",
         {
