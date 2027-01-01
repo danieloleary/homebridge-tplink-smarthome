@@ -64,7 +64,7 @@
     "lodash.castarray": "^4.4.0",
     "lodash.defaults": "^4.2.0",
     "semver": "^7.7.4",
-    "tplink-smarthome-api": "~5.0.0"
+    "tplink-smarthome-api": "github:danieloleary/tplink-smarthome-api#feat/kl430-lighting-effects"
   },
   "devDependencies": {
     "@types/fs-extra": "^11.0.4",

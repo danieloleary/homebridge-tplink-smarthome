@@ -28,12 +28,26 @@ describe('config', function () {
     it('should provide defaults with no config options', function () {
       const parsedConfig = parseConfig(minimalConfig);
       expect(parsedConfig).not.toBeNull();
+      expect(parsedConfig.addLightingEffectSwitches).toBe(false);
 
       const parsedDefaultConfig = parseConfig({
         ...defaultConfig,
         name: 'defaultName',
       });
       expect(parsedConfig).toEqual(parsedDefaultConfig);
+    });
+
+    it('accepts a boolean for addLightingEffectSwitches', function () {
+      expect(
+        parseConfig({ ...minimalConfig, addLightingEffectSwitches: true })
+          .addLightingEffectSwitches
+      ).toBe(true);
+    });
+
+    it('rejects a non-boolean for addLightingEffectSwitches', function () {
+      expect(() =>
+        parseConfig({ ...minimalConfig, addLightingEffectSwitches: 'true' })
+      ).toThrow(ConfigParseError);
     });
 
     it('should throw ConfigParseError with incorrect types', function () {

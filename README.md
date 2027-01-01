@@ -83,6 +83,7 @@ See [config.ts](src/config.ts) for documention on these options. It is recommend
   "name": "TplinkSmarthome",
 
   "addCustomCharacteristics": true,
+  "addLightingEffectSwitches": false,
   "inUseThreshold": 0,
   "switchModels": ["HS200", "HS210"],
 
@@ -109,6 +110,12 @@ MAC Addresses are normalized, special characters are removed and made uppercase 
 ### Custom Characteristics in Eve
 
 Devices that support energy monitoring (HS110, etc) will have extra characteristics that are viewable in the Eve app (such as Watts). Turn this off by setting `addCustomCharacteristics` false.
+
+### Light strip effects
+
+Set `addLightingEffectSwitches` to `true` to add a HomeKit switch to each compatible light strip (such as the KL430) that has a stored effect. The option is off by default.
+
+Each strip reports one stored effect. Turn the switch on to run it or off to return to normal lighting. Changing the strip’s color or brightness also stops the effect.
 
 ### Discovery and Broadcast
 

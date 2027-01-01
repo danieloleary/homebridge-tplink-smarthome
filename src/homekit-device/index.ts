@@ -157,12 +157,18 @@ export default abstract class HomekitDevice {
   addService(
     serviceConstructor:
       | typeof this.platform.Service.Outlet
-      | typeof this.platform.Service.Lightbulb, // WithUUID<Service | typeof Service>,
-    name: string
+      | typeof this.platform.Service.Lightbulb
+      | typeof this.platform.Service.Switch,
+    name: string,
+    subtype?: string
   ) {
     const serviceName = this.platform.getServiceName(serviceConstructor);
     this.log.debug(`Creating new ${serviceName} Service`);
-    return this.homebridgeAccessory.addService(serviceConstructor, name);
+    return this.homebridgeAccessory.addService(
+      serviceConstructor,
+      name,
+      subtype
+    );
   }
 
   protected logRejection(reason: unknown): void {

@@ -1,7 +1,11 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { Categories } from 'homebridge'; // enum
 import type { PlatformAccessory, Service } from 'homebridge';
-import type { Bulb, LightState } from 'tplink-smarthome-api';
+import type {
+  Bulb,
+  LightingEffectState,
+  LightState,
+} from 'tplink-smarthome-api';
 import type { BulbSysinfoLightState } from 'tplink-smarthome-api/lib/bulb';
 
 import HomekitDevice from '.';
@@ -39,6 +43,10 @@ export default class HomeKitDeviceBulb extends HomekitDevice {
       supportsBrightness: tplinkDevice.supportsBrightness,
       supportsColorTemperature: tplinkDevice.supportsColorTemperature,
       supportsColor: tplinkDevice.supportsColor,
+    });
+
+    this.configureLightingEffect().catch((error) => {
+      this.log.debug('Could not configure lighting effect', error);
     });
 
     if (
@@ -104,6 +112,78 @@ export default class HomeKitDeviceBulb extends HomekitDevice {
    * @private
    */
   private getRealtime: () => Promise<unknown>;
+
+  private async configureLightingEffect() {
+    const { Switch } = this.platform.Service;
+    const { lightingEffect, sysInfo } = this.tplinkDevice;
+    let effect: LightingEffectState | undefined;
+    if (this.config.addLightingEffectSwitches && (sysInfo.length ?? 0) > 0) {
+      try {
+        effect = await lightingEffect.getLightingEffect();
+        if (!effect.id) this.log.debug('No stored lighting effect');
+      } catch (error) {
+        this.log.debug('Could not read lighting effect', error);
+      }
+    }
+
+    const subtype = effect?.id ? `lighting-effect-${effect.id}` : undefined;
+    for (const service of [...this.homebridgeAccessory.services]) {
+      if (
+        service.UUID === Switch.UUID &&
+        service.subtype?.startsWith('lighting-effect-') &&
+        service.subtype !== subtype
+      ) {
+        this.homebridgeAccessory.removeService(service);
+      }
+    }
+    if (!effect || !subtype) return;
+
+    const name = effect.name || 'Lighting Effect';
+    const service =
+      this.homebridgeAccessory.getServiceById(Switch, subtype) ??
+      this.addService(Switch, name, subtype);
+    service.displayName = name;
+    service.setCharacteristic(this.platform.Characteristic.Name, name);
+    const on = getOrAddCharacteristic(service, this.platform.Characteristic.On);
+    this.updateValue(service, on, effect.enable === 1);
+
+    const getLightingEffect = deferAndCombine(async () => {
+      const state = await lightingEffect.getLightingEffect();
+      this.updateValue(service, on, state.enable === 1);
+    }, this.config.waitTimeUpdate);
+
+    let desiredOn = false;
+    const setLightingEffect = deferAndCombine(
+      async () => {
+        const value = desiredOn;
+        await lightingEffect.setLightingEffect({
+          ...lightingEffect.lightingEffect,
+          enable: value ? 1 : 0,
+        });
+        this.updateValue(service, on, value);
+      },
+      this.config.waitTimeUpdate,
+      (value: boolean) => {
+        desiredOn = value;
+      }
+    );
+
+    on.onGet(() => {
+      getLightingEffect().catch(this.logRejection.bind(this));
+      return on.value === true;
+    }).onSet(async (value) => {
+      if (typeof value === 'boolean') {
+        try {
+          await setLightingEffect(value);
+        } catch (error) {
+          this.log.error('Could not set lighting effect', error);
+          throw error;
+        }
+      } else {
+        this.log.warn('Invalid lighting effect On value', value);
+      }
+    });
+  }
 
   private addLightbulbService({
     supportsBrightness,

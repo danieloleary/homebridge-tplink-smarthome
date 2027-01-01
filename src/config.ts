@@ -61,6 +61,11 @@ export interface TplinkSmarthomeConfigInput {
    */
   addCustomCharacteristics?: boolean;
   /**
+   * Expose each light strip's stored lighting effect as a HomeKit switch.
+   * @defaultValue false
+   */
+  addLightingEffectSwitches?: boolean;
+  /**
    * How often to check device energy monitoring the background (seconds). Set to 0 to disable.
    * @defaultValue 20
    */
@@ -142,6 +147,7 @@ export interface TplinkSmarthomeConfigInput {
 
 type TplinkSmarthomeConfigDefault = {
   addCustomCharacteristics: boolean;
+  addLightingEffectSwitches: boolean;
   emeterPollingInterval: number;
   inUseThreshold: number;
   switchModels: Array<string>;
@@ -162,6 +168,7 @@ type TplinkSmarthomeConfigDefault = {
 
 export type TplinkSmarthomeConfig = {
   addCustomCharacteristics: boolean;
+  addLightingEffectSwitches: boolean;
   emeterPollingInterval: number;
   switchModels: Array<string>;
   waitTimeUpdate: number;
@@ -192,6 +199,7 @@ export type TplinkSmarthomeConfig = {
 
 export const defaultConfig: TplinkSmarthomeConfigDefault = {
   addCustomCharacteristics: true,
+  addLightingEffectSwitches: false,
   emeterPollingInterval: 20,
   inUseThreshold: 0,
   switchModels: ['HS200', 'HS210'],
@@ -240,6 +248,8 @@ function isTplinkSmarthomeConfigInput(
     isObjectLike(c) &&
     (!('addCustomCharacteristics' in c) ||
       typeof c.addCustomCharacteristics === 'boolean') &&
+    (!('addLightingEffectSwitches' in c) ||
+      typeof c.addLightingEffectSwitches === 'boolean') &&
     (!('emeterPollingInterval' in c) ||
       typeof c.emeterPollingInterval === 'number') &&
     (!('inUseThreshold' in c) || typeof c.inUseThreshold === 'number') &&
@@ -289,6 +299,7 @@ export function parseConfig(
 
   return {
     addCustomCharacteristics: Boolean(c.addCustomCharacteristics),
+    addLightingEffectSwitches: Boolean(c.addLightingEffectSwitches),
     emeterPollingInterval: c.emeterPollingInterval * 1000,
     switchModels: c.switchModels,
 
